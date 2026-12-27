@@ -1,6 +1,7 @@
 // ===== Filipino New Year fireworks, with sound =====
 (() => {
     const VOLUME = 0.6; // 60%
+    const ENDS = Date.parse('2027-01-01T01:00:00+08:00'); // fireworks stop at 1:00 AM, Philippine time
     // its own drawing layer, so the old burst can never show on top
     const canvas = document.createElement('canvas'), g = canvas.getContext('2d');
     $('fx').after(canvas);
@@ -44,9 +45,8 @@
 
     // ----- sound -----
     let audio, master, noise;
-    const muted = () => { try { return localStorage.getItem('liwanag_music') === '0'; } catch (e) { return false; } };
     function wake() {
-        if (!running || muted()) return;
+        if (!running) return;
         if (!audio) {
             audio = new (window.AudioContext || window.webkitAudioContext)();
             const limit = audio.createDynamicsCompressor(); // stops harsh peaks
@@ -59,7 +59,7 @@
         audio.resume();
     }
     ['pointerup', 'keydown'].forEach(type => document.addEventListener(type, wake, true));
-    const hearing = () => audio?.state === 'running' && !muted() && !$('opening')?.open;
+    const hearing = () => audio?.state === 'running' && !$('opening')?.open;
     function hiss(delay, length, loud, pitch, type = 'bandpass') {
         if (!hearing()) return;
         const t = audio.currentTime + delay;
@@ -274,6 +274,7 @@
     }
 
     function frame(time) {
+        if (!running) return;
         fit();
         requestAnimationFrame(frame);
         if (time - last < 15) return; // same speed on fast screens
@@ -344,13 +345,21 @@
 
     // takes over from the old short burst, and keeps going
     fireworks = () => {
-        if (running || calm) return;
+        if (running || calm || Date.now() >= ENDS) return;
         running = true;
         fit();
         wake();
         requestAnimationFrame(frame);
     };
-    const check = () => { if (open) fireworks(); };
+    function finish() {
+        running = false;
+        g.clearRect(0, 0, W, H);
+        audio?.suspend();
+    }
+    const check = () => {
+        if (running && Date.now() >= ENDS) finish();
+        else if (open) fireworks();
+    };
     check();
     setInterval(check, 500);
 })();
