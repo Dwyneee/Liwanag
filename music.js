@@ -95,7 +95,9 @@
         });
         return { ...base, name: 'Auld Lang Syne · Happy New Year 2027', wave: 'triangle', beat: .5, extra };
     }
-    let midnight = open;
+    // the New Year song plays from midnight until 1:00 AM, Philippine time
+    const newYearTime = () => open && Date.now() < Date.parse('2027-01-01T01:00:00+08:00');
+    let midnight = newYearTime();
 
     // every piece plays once, in a shuffled order, before any of them comes back
     const PIECES = [lanternTide, () => SONGS_LIST[0], sleepyComet, () => SONGS_LIST[1], chill, () => SONGS_LIST[2], quietStars];
@@ -303,9 +305,9 @@
 
     ['play', 'pause'].forEach(type => player.addEventListener(type, sync));
     setInterval(() => {
-        // the clock struck twelve: drop the current song and start the New Year one
-        if (open && !midnight) {
-            midnight = true;
+        // at midnight start the New Year song; at 1:00 AM go back to the usual music
+        if (newYearTime() !== midnight) {
+            midnight = !midnight;
             title = '';
             if (ctx) {
                 ctx.onstatechange = null;
