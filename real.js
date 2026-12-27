@@ -137,7 +137,7 @@ if (!friendSlug) {
     list = [];
     draw();
     loadSky();
-    setInterval(loadSky, 15000);
+    setInterval(() => { if (!document.hidden) loadSky(); }, 60000);
 }
 
 // ===== Friend page: floating lantern count =====
@@ -173,7 +173,7 @@ async function showCrowd() {
 
 if (friendSlug) {
     showCrowd();
-    setInterval(showCrowd, 10000);
+    setInterval(() => { if (!document.hidden) showCrowd(); }, 60000);
 }
 
 // ===== Owner page: lantern count =====
