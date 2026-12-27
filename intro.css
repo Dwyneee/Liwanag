@@ -10,3 +10,6 @@
 .how-steps li:not(:last-child)::after { content: ''; position: absolute; left: 15px; top: 36px; bottom: 2px; width: 1px; background: #ffd16633; }
 .card-pop .how-tip { margin: 0 0 12px; padding: 10px 14px; border-radius: 14px; background: #ffd16614; color: #ffd9a0; font-size: 12px; }
 @keyframes how-in { from { opacity: 0; translate: 0 8px; } }
+.how-about { margin: 0 0 12px; font-size: 13px; color: #c5cdea; text-align: center; }
+.how-about summary { cursor: pointer; color: #ffd166; }
+.how-about p { margin: 8px 0 0; }
