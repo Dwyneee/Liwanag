@@ -3930,12 +3930,13 @@ document.addEventListener('pointerdown', event => {
         g.globalAlpha = 1;
     }
 
-    async function poster(tall, same) {
+    async function poster(tall, same, sharp = 1) {
         const W = tall ? 1080 : 1200, H = tall ? 1920 : 900;
         const canvas = document.createElement('canvas');
-        canvas.width = W;
-        canvas.height = H;
+        canvas.width = W * sharp;
+        canvas.height = H * sharp;
         const g = canvas.getContext('2d');
+        g.scale(sharp, sharp); // same layout, more pixels
         await paintBackground(g, W, H);
 
         const [tagline, ...choices] = MATCHES[currentSky] || MATCHES.moonlight;
@@ -4027,16 +4028,18 @@ document.addEventListener('pointerdown', event => {
     // save this picture so chat apps can show it beside your link
     async function publishCard() {
         if (!slug || !pass) return;
-        const wide = await createImageBitmap(await poster(false, true));
+        const wide = await createImageBitmap(await poster(false, true, 2));
         const card = document.createElement('canvas');
-        card.width = 1200;
-        card.height = 630; // the shape link previews use, so nothing gets cut off
+        card.width = 1800;
+        card.height = 945; // the shape link previews use, so nothing gets cut off
         const g = card.getContext('2d');
+        g.scale(1.5, 1.5); // saved at 1800 x 945
+        g.imageSmoothingQuality = 'high';
         g.filter = 'blur(24px) brightness(.6)';
         g.drawImage(wide, 0, -135, 1200, 900);
         g.filter = 'none';
         g.drawImage(wide, 180, 0, 840, 630);
-        const { data, error } = await db.rpc('set_card', { p_slug: slug, p_key: pass, p_image: card.toDataURL('image/jpeg', .82).split(',')[1] });
+        const { data, error } = await db.rpc('set_card', { p_slug: slug, p_key: pass, p_image: card.toDataURL('image/jpeg', .92).split(',')[1] });
         if (error || !data) console.error('Link preview not saved', error);
     }
     storyImage = async () => {
