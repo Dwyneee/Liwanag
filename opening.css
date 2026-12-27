@@ -1,0 +1,124 @@
+/* ===== New Year opening ===== */
+#sky.look-only .l { cursor: pointer; }
+.op-toast { position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); translate: -50% 10px; z-index: 6; width: max-content; max-width: 90vw; padding: 10px 18px; border: 1px solid #ffd16655; border-radius: 30px; background: #16143af2; color: #fff4dc; font-size: 14px; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .3s, translate .3s, visibility .3s; }
+.op-toast.show { opacity: 1; visibility: visible; translate: -50% 0; }
+
+#opening { box-sizing: border-box; width: min(760px, 94vw); max-width: 94vw; height: fit-content; max-height: 90dvh; margin: auto; padding: 32px; overflow: hidden; border: 1px solid #ffd16633; border-radius: 28px; background: #0d0f2af7; color: #fff4dc; text-align: left; box-shadow: 0 24px 80px #000a; }
+#opening[open] { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 32px; align-items: center; animation: op-pop .5s cubic-bezier(.2, .9, .3, 1.2); }
+#opening::backdrop { background: #050613b8; backdrop-filter: blur(5px); animation: op-fade .5s; }
+#opening.closing { animation: op-shrink .45s ease-in forwards; }
+#opening.closing::backdrop { opacity: 0; transition: opacity .45s; }
+
+.op-lantern { animation: op-rise 1.2s cubic-bezier(.2, .8, .2, 1) both; }
+.op-lantern svg { display: block; width: 100%; overflow: visible; transform-origin: 50% 0; animation: op-float 3.2s ease-in-out -1.6s infinite alternate, op-swing 4.4s ease-in-out -2.2s infinite alternate; }
+/* hang the tassel from its own top, so it stays on the cap */
+.op-lantern .tas { transform-box: fill-box; transform-origin: 50% 0; animation: op-tassel 2.2s ease-in-out -1.1s infinite alternate; }
+.op-lantern .halo, .op-lantern svg > circle:first-child { animation: op-glow 2.4s ease-in-out infinite alternate; }
+
+.op-body { display: flex; flex-direction: column; min-height: 0; max-height: calc(90dvh - 66px); }
+.op-letter { overflow-y: auto; min-height: 0; }
+.op-letter h2 { margin: 0 0 6px; font-size: 26px; }
+.op-letter section { margin-top: 16px; }
+.op-letter h3 { margin: 0 0 4px; font-size: 13px; color: #ffd166; }
+.op-letter p { margin: 0; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
+.op-part { opacity: 0; animation: op-in .6s forwards; }
+.op-letter.all .op-part { animation-delay: 0s !important; }
+
+.op-song { display: flex; align-items: center; gap: 12px; margin-top: 18px; padding: 10px 12px; border-radius: 50px; background: #ffffff0f; }
+.op-disc { flex: none; width: 48px; height: 48px; border-radius: 50%; border: 3px solid #111; background: #f59a7a center / cover; animation: op-spin 4s linear infinite; }
+.paused .op-disc { animation-play-state: paused; }
+.op-words { flex: 1; min-width: 0; }
+.op-words b, .op-words small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.op-actions { display: flex; justify-content: flex-end; gap: 10px; padding-top: 22px; }
+#opening button { margin: 0; }
+#opening .op-quiet { background: #ffffff14; color: #fff4dc; }
+#opening .op-wait { background: linear-gradient(90deg, #ffd166 var(--p, 0%), #ffffff1f var(--p, 0%)); color: #fff4dc; text-shadow: 0 1px 4px #000c; opacity: 1; cursor: default; }
+#opening .op-ready { animation: op-ready .8s ease 2; }
+
+#opening.leaving .op-lantern { animation: op-away .5s ease-in forwards; }
+#opening.leaving .op-body { animation: op-out .45s forwards; }
+#all[open] { animation: op-pop .4s cubic-bezier(.2, .9, .3, 1.2); }
+
+@keyframes op-pop { from { opacity: 0; transform: translateY(30px) scale(.92); } }
+@keyframes op-shrink { to { opacity: 0; transform: translateY(30px) scale(.9); } }
+@keyframes op-fade { from { opacity: 0; } }
+@keyframes op-rise { from { opacity: 0; transform: translateY(90px) scale(.5); filter: drop-shadow(0 0 40px #ff9a2e); } }
+@keyframes op-float { from { translate: 0 6px; } to { translate: 0 -12px; } }
+@keyframes op-swing { from { rotate: -4deg; } to { rotate: 4deg; } }
+@keyframes op-tassel { from { rotate: -5deg; } to { rotate: 5deg; } }
+@keyframes op-glow { from { opacity: .1; } to { opacity: .34; } }
+@keyframes op-away { to { opacity: 0; transform: translateY(-120px) scale(.4); } }
+@keyframes op-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes op-out { to { opacity: 0; transform: translateY(16px); } }
+@keyframes op-spin { to { rotate: 360deg; } }
+@keyframes op-ready { 50% { transform: scale(1.07); box-shadow: 0 0 22px #ffd166aa; } }
+
+@media (max-width: 600px) {
+    #opening { width: 100%; max-width: 100%; height: 100dvh; max-height: 100dvh; margin: 0; border: 0; border-radius: 0; padding: calc(20px + env(safe-area-inset-top, 0px)) 20px calc(20px + env(safe-area-inset-bottom, 0px)); }
+    #opening[open] { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 14px; }
+    .op-lantern { width: 116px; margin: auto; }
+    .op-body { height: 100%; max-height: 100%; }
+    .op-letter { flex: 1; }
+    .op-actions button { flex: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+    #opening *, #opening, #all[open] { animation: none !important; }
+    .op-part { opacity: 1; }
+}
+
+/* ===== Letter polish ===== */
+.op-part { animation: op-text 1s ease forwards; }
+@keyframes op-text { from { opacity: 0; filter: blur(8px); transform: translateY(12px); } to { opacity: 1; filter: none; transform: none; } }
+.op-letter { padding-right: 4px; scrollbar-width: thin; scrollbar-color: #ffffff2e transparent; }
+.op-letter h2 { margin-bottom: 14px; font-size: 30px; line-height: 1.15; overflow-wrap: anywhere; }
+.op-letter h2 small { display: block; font-size: 11px; font-weight: 500; letter-spacing: 3px; text-transform: uppercase; color: #c5cdea; }
+.op-letter section { margin-top: 8px; padding: 10px 14px; border-left: 2px solid #ffd166; border-radius: 4px 14px 14px 4px; background: linear-gradient(90deg, #ffd16612, #ffffff06); }
+.op-letter .op-label { margin: 18px 0 8px; font-size: 13px; }
+.op-song { margin-top: 0; padding: 10px 12px 10px 10px; border: 1px solid #ffd16633; border-radius: 20px; background: #ffffff0a; }
+#opening .op-play { flex: none; position: relative; width: 44px; height: 44px; padding: 0; border-radius: 50%; border: 1px solid #ffd16688; background: #ffd1661f; }
+.op-play::before { content: ''; position: absolute; left: 17px; top: 14px; border-left: 13px solid #ffd166; border-block: 8px solid transparent; }
+.op-play.playing::before { left: 15px; width: 4px; height: 16px; border: 0; border-inline: 4px solid #ffd166; }
+.op-actions { align-items: center; padding-top: 18px; }
+#opening .op-actions button { min-height: 46px; padding: 12px 24px; border-radius: 30px; font-weight: 700; transition: transform .2s, box-shadow .2s, background-color .2s; }
+#opening .op-actions .op-quiet { border: 1px solid #ffffff2e; background: transparent; }
+#opening .op-actions .op-quiet:hover { background: #ffffff12; }
+#opening .op-next:not(:disabled) { background: linear-gradient(135deg, #ffe29a, #ffc44d); color: #26215c; box-shadow: 0 6px 20px #ffc44d40; }
+#opening .op-next:not(:disabled):hover { transform: translateY(-2px); box-shadow: 0 10px 26px #ffc44d66; }
+#opening .op-actions button:active { transform: scale(.96); }
+#opening .op-actions .op-wait { min-width: 200px; border: 1px solid #ffd16655; background: linear-gradient(90deg, #ffd16666 var(--p, 0%), #ffffff0d var(--p, 0%)); }
+#opening button:focus-visible { outline: 2px solid #fff4dc; outline-offset: 3px; }
+@media (max-width: 600px) { #opening .op-actions button { min-width: 0; padding-inline: 12px; } }
+@media (prefers-reduced-motion: reduce) { .op-part { opacity: 1; animation: none; } }
+
+/* ===== Name tags under lanterns ===== */
+#sky .l { position: relative; }
+#sky .l > span, #crowd .l .yours {
+    position: absolute; left: 50%; right: auto; top: 100%; bottom: auto; translate: -50% 4px;
+    width: max-content; max-width: 130px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+    padding: 3px 11px; border: 1px solid #ffd16640; border-radius: 20px; background: #0d0f2acc;
+    color: #fff4dc; font: 500 12px/1.4 Quicksand, system-ui, sans-serif; letter-spacing: .3px;
+    text-transform: none; text-shadow: none; pointer-events: none;
+}
+#sky .l > span:empty { display: none; }
+/* “Your lantern” stays visible, not only on hover */
+#crowd .l .yours { opacity: 1; max-width: none; color: #ffd166; }
+
+/* name only, no pill; tinted from the lantern, lightened so it reads on any sky */
+#sky .l > span, #crowd .l .yours { padding: 0 2px; border: 0; border-radius: 0; background: none; font-weight: 700; text-shadow: 0 1px 3px #000, 0 0 10px #000; }
+#sky .l > span { color: color-mix(in srgb, var(--tag, #f58a2e) 45%, white); }
+
+/* ===== Opened letters ===== */
+#all { width: min(420px, 92vw); max-height: 85dvh; padding: 26px 20px 20px; border: 1px solid #ffd16633; border-radius: 28px; background: radial-gradient(120% 60% at 50% 0, #3a2250, #0d0f2a 70%); color: #fff4dc; box-shadow: 0 24px 80px #000a; user-select: none; }
+#all::backdrop { background: #050613b8; backdrop-filter: blur(5px); }
+#all h2 { margin: 0 0 16px; color: #fff4dc; }
+#names { display: flex; flex-direction: column; gap: 8px; max-height: 55dvh; overflow-y: auto; }
+#all .op-row { flex: none; display: flex; align-items: center; gap: 14px; width: 100%; margin: 0; padding: 8px 16px 8px 10px; border: 1px solid #ffffff1f; border-radius: 18px; background: #ffffff0d; color: #fff4dc; text-align: left; animation: op-text .5s both; }
+#all .op-row:hover, #all .op-row:focus-visible { border-color: #ffd166; background: #ffd16617; }
+.op-mini { flex: none; width: 44px; }
+.op-mini svg { display: block; width: 100%; overflow: visible; }
+.op-row > span:last-child { min-width: 0; }
+.op-row b, .op-row small { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.op-row small { color: #c5cdea; }
+#all #back { display: block; margin: 16px auto 0; padding: 10px 28px; border: 1px solid #ffffff2e; border-radius: 30px; background: transparent; color: #fff4dc; }
+.card-pop.how { max-height: 90dvh; overflow-y: auto; }

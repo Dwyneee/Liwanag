@@ -1,0 +1,6 @@
+{
+  "rewrites": [
+    { "source": "/a/:code", "destination": "/api/a?code=:code" },
+    { "source": "/card/:name", "destination": "/api/card?name=:name" }
+  ]
+}
