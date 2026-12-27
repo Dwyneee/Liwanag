@@ -30,6 +30,11 @@
             <div class="how-tabs">${Object.keys(PATHS).map(name => `<button type="button">${name}</button>`).join('')}</div>
             <ol class="how-steps"></ol>
             <p class="how-tip"></p>
+            <details class="how-about">
+                <summary>About this website</summary>
+                <p>Liwanag was made by <b>Dwayne Anthony Panaguiton</b>, a BSIT student from USTP.</p>
+                <p>It closes on January 2, 2027 (Philippine time) and returns as New Year 2028 gets near.</p>
+            </details>
             <button type="button" class="how-done">Got it</button>`);
         box.classList.add('how');
         const tabs = [...box.querySelectorAll('.how-tabs button')];
