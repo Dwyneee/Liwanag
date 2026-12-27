@@ -18,11 +18,17 @@ module.exports = async (req, res) => {
   } catch (e) {}
 
   const safe = text => text.replace(/[&<>"]/g, c => '&#' + c.charCodeAt(0) + ';');
-  const set = (property, value) => {
-    html = html.replace(new RegExp(`(<meta property="${property}" content=")[^"]*`), (all, start) => start + safe(value));
+  const set = (tag, value) => {
+    html = html.replace(new RegExp(`(<meta (?:property|name)="${tag}" content=")[^"]*`), (all, start) => start + safe(value));
   };
-  set('og:title', name ? `${name}’s lantern sky` : 'Liwanag · Send me a little light');
-  set('og:image', `${origin}/card/${code}.jpg`);
+  const title = name ? `${name}’s lantern sky` : 'Liwanag · Send me a little light';
+  const image = `${origin}/card/${code}.jpg`;
+  set('og:url', `${origin}/a/${code}`); // otherwise some apps preview the home page instead
+  set('og:title', title);
+  set('twitter:title', title);
+  set('og:image', image);
+  set('og:image:secure_url', image);
+  set('twitter:image', image);
 
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   res.end(html);
