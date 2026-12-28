@@ -327,4 +327,20 @@
         remember();
     }, 300);
     addEventListener('pagehide', remember);
+
+    // browsers block sound until the first tap, so invite that tap
+    if (on) setTimeout(() => {
+        if (!ctx || ctx.state === 'running' || busy()) return;
+        const hint = document.createElement('button');
+        hint.type = 'button';
+        hint.textContent = '♫ Tap anywhere for music';
+        hint.style.cssText = 'position:fixed;left:50%;translate:-50% 0;bottom:calc(24px + env(safe-area-inset-bottom,0px));z-index:8;width:max-content;margin:0;padding:10px 18px;border:1px solid #ffd16666;border-radius:30px;background:#0d0f2ae6;color:#fff4dc;font:700 13px Quicksand,system-ui,sans-serif;cursor:pointer';
+        document.body.append(hint);
+        const gone = () => setTimeout(() => {
+            if (on && ctx.state !== 'running') return; // that gesture didn't unlock sound
+            hint.remove();
+            ['pointerup', 'click', 'keydown'].forEach(type => document.removeEventListener(type, gone));
+        }, 150);
+        ['pointerup', 'click', 'keydown'].forEach(type => document.addEventListener(type, gone));
+    }, 600);
 })();
