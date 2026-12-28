@@ -176,3 +176,14 @@
     #opening.album .mem-wall .mem-shot { width: min(var(--size), calc((100% - (var(--mcols) - 1) * 10px) / var(--mcols))); padding: 5px 5px 18px; }
 }
 @media (prefers-reduced-motion: reduce) { .mem-message { animation: none !important; } }
+
+/* ===== Tidy photo picker ===== */
+#make .mem-add { margin: 14px 0; padding: 14px; border: 1px solid #ffffff1f; border-radius: 18px; background: #ffffff08; }
+.mem-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.mem-count { padding: 2px 10px; border-radius: 20px; background: #ffd1661f; color: #ffd166; font-size: 12px; }
+#make .mem-row { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+#make .mem-row > .mem-thumb, #make .mem-row > .mem-plus { width: 100%; min-width: 0; aspect-ratio: 1; }
+#make .mem-thumb img { height: 100%; border: 1px solid #ffffff2e; }
+#make .mem-words { box-sizing: border-box; min-height: 0; margin: 12px 0 0; padding: 10px 14px; border-radius: 14px; font-size: 14px; line-height: 1.45; }
+#make .mem-words[hidden] { display: none; }
+@media (max-width: 600px) { #make .mem-row { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
