@@ -203,18 +203,26 @@
     function present(m, mustListen) {
         const pics = (photos.get(String(m.id)) || []).filter(p => /^data:image\/(jpeg|png);base64,/.test(p?.src)).slice(0, 10);
         if (!pics.length) return render(m, mustListen);
-        const wall = make('div', pics.length > 3 ? 'mem-wall many' : 'mem-wall');
+        const n = pics.length, wall = make('div', 'mem-wall');
+        // columns, narrow-screen columns and largest photo width for each count
+        wall.style.setProperty('--cols', [1, 2, 3, 2, 3, 3, 4, 4, 5, 5][n - 1]);
+        wall.style.setProperty('--mcols', n === 1 ? 1 : n < 7 ? 2 : 3);
+        wall.style.setProperty('--size', (n === 1 ? 290 : n === 2 ? 250 : n < 5 ? 200 : 190) + 'px');
+        const gap = Math.min(.5, 2.4 / n); // ten photos shouldn't take forever
         pics.forEach((p, i) => {
             const frame = make('figure', 'mem-shot'), img = make('img');
             img.src = p.src;
             img.alt = p.note || 'A memory from 2026';
-            frame.style.animationDelay = .4 + i * .5 + 's';
+            frame.style.animationDelay = .4 + i * gap + 's';
             frame.style.setProperty('--tilt', [-4, 3, -2, 2, -3][i % 5] + 'deg');
-            frame.append(img, make('figcaption', '', p.note));
+            frame.append(img);
             wall.append(frame);
         });
         const go = make('button', 'op-next', 'Read the letter');
-        go.style.animationDelay = .8 + pics.length * .5 + 's';
+        go.style.animationDelay = 1.6 + n * gap + 's';
+        // one message under all the photos (older letters had one per photo)
+        const message = make('p', 'mem-message', pics.map(p => p.note?.trim()).filter(Boolean).join('\n'));
+        message.style.animationDelay = .9 + n * gap + 's';
         go.onclick = () => {
             stage.classList.add('leaving');
             swap = setTimeout(render, 500, m, mustListen);
@@ -222,7 +230,8 @@
         const title = make('h2', 'mem-title');
         title.append(make('small', '', 'Memories of 2026'), ' ', make('span', '', 'From ' + m.n));
         stage.className = 'album';
-        stage.replaceChildren(title, wall, go);
+        stage.replaceChildren(title, wall, ...(message.textContent ? [message] : []), go);
+        stage.scrollTop = 0;
     }
 
     // rounded, shaded gold caps in place of the flat yellow bars
@@ -337,11 +346,10 @@
             g.fill();
             return c.toDataURL('image/jpeg', .8);
         };
-        photos.set('0', [{ src: scene('#2b2a6b', '#f59a7a', '#ffe29a'), note: 'That sunset walk' },
-            { src: scene('#0b1030', '#3f86d9', '#f4eacb'), note: 'Our late night talk' },
-            { src: scene('#5a3a86', '#ffb45a', '#fff1c1'), note: 'Until next year' }]);
-        photos.set('1', photos.get('0'));
-        photos.set('2', photos.get('0'));
+        const views = [scene('#2b2a6b', '#f59a7a', '#ffe29a'), scene('#0b1030', '#3f86d9', '#f4eacb'), scene('#5a3a86', '#ffb45a', '#fff1c1')];
+        // 3, 10 and 1 photos, so you can check each layout
+        [3, 10, 1].forEach((count, id) => photos.set(String(id), Array.from({ length: count }, (_, i) =>
+            ({ src: views[i % 3], note: i ? '' : 'That sunset walk, our late night talk. Until next year!' }))));
         // runs the real countdown: ?rehearse gives 10 seconds, ?rehearse=60 gives a minute
         const seconds = Number(new URLSearchParams(location.search).get('rehearse')) || 10;
         pass = ''; // real letters are never loaded or changed
@@ -360,7 +368,7 @@
     } else draw();
 })();
 
-// ===== Friend page: add up to three memory photos (optional) =====
+// ===== Friend page: add up to ten memory photos (optional) =====
 (() => {
     if (!friendSlug) return;
     const make = (tag, cls, text) => {
@@ -370,24 +378,25 @@
         if (tag === 'button') node.type = 'button';
         return node;
     };
-    let shots = [];
+    let shots = [], words = '';
     const section = make('div', 'mem-add'), row = make('div', 'mem-row'), picker = make('input');
     Object.assign(picker, { type: 'file', accept: 'image/*', multiple: true, hidden: true });
-    section.append(make('b', '', 'Memories of 2026'), make('small', '', 'Optional. Up to 10 photos, opened at midnight.'), row, picker);
+    const message = make('textarea', 'mem-words');
+    Object.assign(message, { rows: 3, maxLength: 150, placeholder: 'Write something about these memories…' });
+    message.setAttribute('aria-label', 'Message under your photos');
+    message.oninput = () => words = message.value;
+    section.append(make('b', '', 'Memories of 2026'), make('small', '', 'Optional. Up to 10 photos, opened at midnight.'), row, message, picker);
     $('count').before(section);
 
     function paint() {
+        message.hidden = !shots.length;
         row.replaceChildren(...shots.map((shot, i) => {
-            const frame = make('div', 'mem-thumb'), img = make('img'), note = make('textarea'), remove = make('button', '', '×');
+            const frame = make('div', 'mem-thumb'), img = make('img'), remove = make('button', '', '×');
             img.src = shot.src;
             img.alt = 'Photo ' + (i + 1);
-            const PROMPTS = ['The day we…', 'I still laugh about…', 'Thank you for this one', 'This was when you…', 'In 2027, let’s do this again'];
-            Object.assign(note, { rows: 3, maxLength: 150, placeholder: PROMPTS[i % PROMPTS.length], value: shot.note });
-            note.setAttribute('aria-label', 'Words for photo ' + (i + 1));
-            note.oninput = () => shot.note = note.value;
             remove.setAttribute('aria-label', 'Remove photo ' + (i + 1));
             remove.onclick = () => { shots.splice(i, 1); paint(); };
-            frame.append(img, remove, note);
+            frame.append(img, remove);
             return frame;
         }));
         if (shots.length < 10) {
@@ -406,7 +415,7 @@
                 c.width = image.width * scale;
                 c.height = image.height * scale;
                 c.getContext('2d').drawImage(image, 0, 0, c.width, c.height);
-                shots.push({ src: c.toDataURL('image/jpeg', .65), note: '' });
+                shots.push({ src: c.toDataURL('image/jpeg', .65) });
             } catch (e) {
                 $('count').textContent = 'That photo couldn’t be read. Try a JPG or PNG.';
             }
@@ -419,9 +428,10 @@
     db.rpc = async (name, args) => {
         const result = await send(name, args);
         if (name === 'send_lantern' && !result.error && shots.length && result.data) {
-            const saved = await db.rpc('set_photos', { p_slug: args.p_slug, p_lantern: String(result.data), p_photos: shots });
+            const saved = await db.rpc('set_photos', { p_slug: args.p_slug, p_lantern: String(result.data), p_photos: shots.map((shot, i) => ({ src: shot.src, note: i ? '' : words.trim() })) });
             if (saved.error || !saved.data) $('note').textContent = 'Your letter was sent, but the photos weren’t saved.';
             shots = [];
+            words = message.value = '';
             paint();
         }
         return result;
