@@ -148,3 +148,18 @@
 #make .mem-thumb input { width: 100%; margin: 4px 0 0; padding: 6px 8px; font-size: 12px; }
 #make .mem-plus { flex: none; aspect-ratio: 1; align-self: flex-start; margin: 0; padding: 0; border: 1px dashed #ffd16688; border-radius: 12px; background: #ffffff0a; color: #ffd166; font-size: 26px; }
 @media (prefers-reduced-motion: reduce) { .mem-shot, .mem-thumb, .mem-title, #opening.album > .op-next { animation: none !important; } }
+
+
+/* ===== Up to ten memories ===== */
+.mem-wall.many .mem-shot { width: 150px; }
+.mem-shot figcaption { line-height: 1.35; white-space: pre-wrap; }
+#opening.album[open] { align-content: start; }
+#opening.album > .op-next { position: sticky; bottom: 0; }
+.mem-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; }
+.mem-row > .mem-thumb, #make .mem-row > .mem-plus { width: auto; }
+#make .mem-thumb textarea { display: block; width: 100%; min-height: 0; margin: 4px 0 0; padding: 6px 8px; font-size: 12px; line-height: 1.35; resize: none; }
+@media (max-width: 600px) {
+    .mem-wall.many { gap: 14px 10px; }
+    .mem-wall.many .mem-shot { width: calc(50% - 10px); }
+    .mem-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
