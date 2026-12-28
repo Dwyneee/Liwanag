@@ -1,6 +1,6 @@
 // closes the site from January 2, 2027 (Philippine time), except for your browser
 (() => {
-    if (new URLSearchParams(location.search).get('owner') === 'my-secret-word') {
+    if (new URLSearchParams(location.search).get('owner') === 'dwen-admin') {
         localStorage.setItem('liwanag_pass', 'yes');
     }
     if (localStorage.getItem('liwanag_pass') === 'yes') return;
