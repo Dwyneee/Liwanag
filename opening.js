@@ -207,7 +207,7 @@
         // columns, narrow-screen columns and largest photo width for each count
         wall.style.setProperty('--cols', [1, 2, 3, 2, 3, 3, 4, 4, 5, 5][n - 1]);
         wall.style.setProperty('--mcols', n === 1 ? 1 : n < 7 ? 2 : 3);
-        wall.style.setProperty('--size', (n === 1 ? 290 : n === 2 ? 250 : n < 5 ? 200 : 190) + 'px');
+        wall.style.setProperty('--size', (n === 1 ? 290 : n === 2 ? 250 : n < 5 ? 200 : n < 7 ? 170 : 190) + 'px');
         const gap = Math.min(.5, 2.4 / n); // ten photos shouldn't take forever
         pics.forEach((p, i) => {
             const frame = make('figure', 'mem-shot'), img = make('img');
@@ -346,10 +346,14 @@
             g.fill();
             return c.toDataURL('image/jpeg', .8);
         };
-        const views = [scene('#2b2a6b', '#f59a7a', '#ffe29a'), scene('#0b1030', '#3f86d9', '#f4eacb'), scene('#5a3a86', '#ffb45a', '#fff1c1')];
-        // 3, 10 and 1 photos, so you can check each layout
-        [3, 10, 1].forEach((count, id) => photos.set(String(id), Array.from({ length: count }, (_, i) =>
-            ({ src: views[i % 3], note: i ? '' : 'That sunset walk, our late night talk. Until next year!' }))));
+        const skies = [['#2b2a6b', '#f59a7a', '#ffe29a'], ['#0b1030', '#3f86d9', '#f4eacb'], ['#5a3a86', '#ffb45a', '#fff1c1'],
+            ['#06302c', '#4fc3a1', '#eafff4'], ['#4a1230', '#ff7a8a', '#ffe0c2'], ['#10243f', '#8fd0ff', '#ffffff'],
+            ['#3b2208', '#e8a13a', '#fff3b0'], ['#1b1035', '#a06be0', '#f6dcff'], ['#0d2a12', '#9acb5a', '#fbffd0'], ['#2a0f0f', '#e25b3c', '#ffd9a0']];
+        const views = skies.map(colors => scene(...colors));
+        const messages = ['That sunset walk, our late night talk. Until next year!', 'Ten little moments I never want to forget. Thank you for staying through every one of them, the loud days and the quiet ones. See you in 2027, always!', 'Just this one.'];
+        // 3, 10 and 1 different photos, with short and long messages
+        [3, 10, 1].forEach((count, id) => photos.set(String(id), views.slice(0, count)
+            .map((src, i) => ({ src, note: i ? '' : messages[id].slice(0, 150) }))));
         // runs the real countdown: ?rehearse gives 10 seconds, ?rehearse=60 gives a minute
         const seconds = Number(new URLSearchParams(location.search).get('rehearse')) || 10;
         pass = ''; // real letters are never loaded or changed
