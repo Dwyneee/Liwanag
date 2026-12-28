@@ -43,3 +43,10 @@ if (!friendSlug) {
     refresh();
     setInterval(refresh, 500);
 }
+
+// show the owner's name in the address and tab title
+if (!friendSlug && slug && owner && location.hostname !== '127.0.0.1') {
+    const name = owner.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'mine';
+    history.replaceState(null, '', '/sky/' + name + location.search);
+    document.title = owner + '’s Lantern';
+}
