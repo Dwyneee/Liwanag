@@ -80,7 +80,7 @@ button:focus-visible { outline: 2px solid #fff4dc; outline-offset: 3px; }
     position: absolute;
     left: 50%;
     top: 100%;
-    translate: -50% 6px;
+    translate: -50% 14px;
     padding: 4px 12px;
     border-radius: 20px;
     background: #ffd166;
@@ -89,13 +89,13 @@ button:focus-visible { outline: 2px solid #fff4dc; outline-offset: 3px; }
     font-weight: 700;
     white-space: nowrap;
     opacity: 0;
-    transition: opacity .6s;
+    transition: opacity .5s, translate .5s;
     pointer-events: none;
 }
 
-.l.mine:hover .yours,
-.l.mine:focus .yours,
-.l.mine.fresh .yours { opacity: 1; }
+.l.mine.peek .yours,
+.l.mine:focus-visible .yours,
+.l.mine.fresh .yours { opacity: 1; translate: -50% 6px; }
 
 .l.fresh svg { animation: arrive 2s ease-out; }
 @keyframes arrive { from { opacity: 0; transform: translateY(160px) scale(.5); } }
@@ -883,34 +883,8 @@ body:has(#decor.visiting) main { position: relative; z-index: 1; }
 
 @media (prefers-reduced-motion: reduce) { .on .st-vinyl, .busy .st-disc { animation: none !important; } }
 
-/* ===== Opening and closing a letter ===== */
-#read[data-lg="in"] #art { animation: lg-rise 1.6s cubic-bezier(.2, .8, .3, 1) backwards !important; }
-#read[data-lg="in"] #letter > * { animation: lg-line .6s both; }
-#read[data-lg="in"] #letter > :nth-child(2), #read[data-lg="in"] #letter > :nth-child(3) { animation-delay: .15s; }
-#read[data-lg="in"] #letter > :nth-child(4), #read[data-lg="in"] #letter > :nth-child(5) { animation-delay: .3s; }
-#read[data-lg="in"] #letter > :nth-child(n+6) { animation-delay: .45s; }
-#read[data-lg="next"] #art { animation: lg-away .6s ease-in forwards !important; }
-#read[data-lg="next"] #letter { animation: lg-fade .45s forwards !important; }
-#read[data-lg="out"] { animation: lg-close .6s ease-in forwards !important; pointer-events: none; }
-@keyframes lg-rise {
-    from { opacity: 0; transform: translateY(120px) scale(.35); }
-    60% { opacity: 1; filter: drop-shadow(0 0 45px #ff9a2e); }
-}
-@keyframes lg-line { from { opacity: 0; transform: translateY(14px); } }
-@keyframes lg-away { to { opacity: 0; transform: translateY(-180px) scale(.3); filter: drop-shadow(0 0 40px #ffb14a); } }
-@keyframes lg-fade { to { opacity: 0; transform: translateY(16px); } }
-@keyframes lg-close { to { opacity: 0; transform: translateY(70px) scale(.6); } }
-
-#read #more.lg-wait { background: linear-gradient(90deg, #ffd166aa var(--p, 0%), #8b86b040 var(--p, 0%)); color: inherit; cursor: default; opacity: 1; }
-#read #more.lg-ready { animation: lg-ready 1.4s ease-in-out 3; }
-@keyframes lg-ready { 50% { box-shadow: 0 0 20px 5px #ffd16699; } }
-.lg-status { margin: 4px 0 8px; min-height: 1.3em; color: inherit; opacity: .8; font-size: 13px; text-align: left; }
-.lg-practice { display: block; margin-top: 8px; color: #9a93c4; font-size: 11px; }
-
 /* "Opened letters" matches the other settings rows */
 #menu #see { display: grid; grid-template-columns: 22px 1fr; column-gap: 12px; align-items: center; padding: 10px 12px; text-align: left; line-height: 1.3; }
 #menu #see[hidden] { display: none; }
 #menu #see::before { content: ""; grid-row: span 2; width: 22px; height: 22px; background: #ffd166; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 5h18v2l-9 6-9-6zm0 5l9 6 9-6v9H3z'/%3E%3C/svg%3E") center / contain no-repeat; }
 #menu #see::after { content: "Read them again"; grid-column: 2; font-size: 11px; color: #9ea6cf; }
-
-@media (prefers-reduced-motion: reduce) { #read[data-lg] #art, #read[data-lg] #letter > *, #read #more.lg-ready { animation: none !important; } }
