@@ -234,6 +234,8 @@
             frame.style.animationDelay = .4 + i * gap + 's';
             frame.style.setProperty('--tilt', [-4, 3, -2, 2, -3][i % 5] + 'deg');
             frame.append(img);
+            // the frame follows the photo's own shape (only extreme panoramas get trimmed)
+            img.onload = () => frame.style.setProperty('--r', Math.min(1.9, Math.max(.6, img.naturalWidth / img.naturalHeight)));
             wall.append(frame);
         });
         const go = make('button', 'op-next', 'Read the letter');
