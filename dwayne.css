@@ -1,0 +1,104 @@
+/* ===== Dwayne's message ===== */
+
+#dw {
+    width: min(420px, 92vw);
+    max-height: 88vh;
+    padding: 56px 24px 20px;
+    border: 1px solid #ffd16655;
+    border-radius: 26px;
+    background: radial-gradient(circle at 82% 12%, #f4eacb 0 16px, #f4eacb22 17px 30px, transparent 31px), linear-gradient(#030617 35%, #1d3264);
+    color: #fff4dc;
+    font: 500 15px/1.65 Quicksand, system-ui, sans-serif;
+    text-align: center;
+    box-shadow: 0 24px 80px #000a;
+}
+
+#dw[open] {
+    animation: dw-in .55s cubic-bezier(.2,.9,.3,1.25);
+}
+
+#dw.bye {
+    animation: dw-out .35s ease-in forwards;
+}
+
+#dw::backdrop {
+    background: #050613c0;
+    backdrop-filter: blur(5px);
+}
+
+#dw p {
+    margin: 0 0 12px;
+    opacity: 0;
+    animation: dw-text .8s forwards;
+}
+
+#dw a, #dw button {
+    display: block;
+    margin: 10px auto 0;
+    padding: 11px 24px;
+    border: 0;
+    border-radius: 30px;
+    font: 700 14px Quicksand, system-ui, sans-serif;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+#dw a {
+    background: #ffd166;
+    color: #26215c;
+}
+
+#dw button {
+    background: transparent;
+    color: #c5cdea;
+}
+
+#dwayne-btn.float {
+    position: fixed;
+    top: 12px;
+    right: 12px;
+    z-index: 5;
+    padding: 8px 14px;
+    border: 1px solid #ffd16655;
+    border-radius: 30px;
+    background: #0d0f2acc;
+    color: #fff4dc;
+    font: 700 13px system-ui, sans-serif;
+    cursor: pointer;
+}
+
+@keyframes dw-in {
+    from {
+        opacity: 0;
+        transform: translateY(40px) scale(.85);
+    }
+}
+
+@keyframes dw-out {
+    to {
+        opacity: 0;
+        transform: translateY(30px) scale(.9);
+    }
+}
+
+@keyframes dw-text {
+    from {
+        opacity: 0;
+        filter: blur(6px);
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        filter: none;
+        transform: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #dw, #dw * {
+        animation: none !important;
+    }
+    #dw p {
+        opacity: 1;
+    }
+}
