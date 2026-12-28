@@ -102,7 +102,7 @@
 }
 #sky .l > span:empty { display: none; }
 /* “Your lantern” stays visible, not only on hover */
-#crowd .l .yours { opacity: 1; max-width: none; color: #ffd166; }
+#crowd .l .yours { max-width: none; color: #ffd166; }
 
 /* name only, no pill; tinted from the lantern, lightened so it reads on any sky */
 #sky .l > span, #crowd .l .yours { padding: 0 2px; border: 0; border-radius: 0; background: none; font-weight: 700; text-shadow: 0 1px 3px #000, 0 0 10px #000; }
