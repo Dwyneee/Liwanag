@@ -41,6 +41,9 @@
     }, true);
 
     let fetched = false;
+    // memory photos, by lantern; the server only hands them out after midnight
+    const photos = new Map();
+    let askedPhotos = false;
     const baseDraw = draw;
     draw = () => {
         if (rehearsing) list = samples;
@@ -55,6 +58,11 @@
         if (open) $('next').textContent = !list.some(m => m.seen) ? 'Open your first lantern'
             : list.some(m => !m.seen) ? 'Open the next lantern' : 'Revisit a lantern';
         if (!open) return;
+        if (!askedPhotos && !rehearsing) {
+            askedPhotos = true;
+            db.rpc('get_photos', { p_slug: slug, p_key: pass }).then(({ data }) =>
+                (data || []).forEach(row => photos.set(String(row.lantern), row.photos)));
+        }
         $('note').textContent = rehearsing ? 'Practice mode. These are sample letters.'
             : list.length && list.every(m => m.seen) ? 'Tap any lantern to read it again.' : 'Press the button to open a lantern.';
         if (!fetched && !rehearsing) {
@@ -178,7 +186,7 @@
         nextButton.onclick = () => list.some(x => !x.seen) ? openRandom() : leave(true);
         shut.onclick = () => leave(false);
         actions.append(shut, nextButton);
-        if (mustListen && clip) {
+        if (mustListen && clip && !sound.ended && (sound.currentTime - clip.start) / clip.len < .98) {
             waiting = m;
             nextButton.disabled = true;
             nextButton.classList.add('op-wait');
@@ -190,6 +198,32 @@
         stage.className = '';
         stage.replaceChildren(lantern, body);
         letter.scrollTop = 0;
+    }
+
+    // ----- memories first: polaroids drop in one by one while the song plays -----
+    function present(m, mustListen) {
+        const pics = (photos.get(String(m.id)) || []).filter(p => /^data:image\/(jpeg|png);base64,/.test(p?.src)).slice(0, 3);
+        if (!pics.length) return render(m, mustListen);
+        const wall = make('div', 'mem-wall');
+        pics.forEach((p, i) => {
+            const frame = make('figure', 'mem-shot'), img = make('img');
+            img.src = p.src;
+            img.alt = p.note || 'A memory from 2026';
+            frame.style.animationDelay = .4 + i * .9 + 's';
+            frame.style.setProperty('--tilt', [-4, 3, -2][i] + 'deg');
+            frame.append(img, make('figcaption', '', p.note));
+            wall.append(frame);
+        });
+        const go = make('button', 'op-next', 'Read the letter');
+        go.style.animationDelay = .8 + pics.length * .9 + 's';
+        go.onclick = () => {
+            stage.classList.add('leaving');
+            swap = setTimeout(render, 500, m, mustListen);
+        };
+        const title = make('h2', 'mem-title');
+        title.append(make('small', '', 'Memories of 2026'), ' ', make('span', '', 'From ' + m.n));
+        stage.className = 'album';
+        stage.replaceChildren(title, wall, go);
     }
 
     // rounded, shaded gold caps in place of the flat yellow bars
@@ -230,10 +264,10 @@
         draw();
         if (!stage.open) {
             stage.showModal();
-            render(m, firstTime);
+            present(m, firstTime);
         } else {
             stage.className = 'leaving';
-            swap = setTimeout(render, 500, m, firstTime);
+            swap = setTimeout(present, 500, m, firstTime);
         }
     }
 
@@ -282,6 +316,33 @@
     $('next').onclick = openRandom;
 
     if (rehearsing) {
+        const scene = (top, low, sun) => {
+            const c = document.createElement('canvas'), g = c.getContext('2d');
+            c.width = 480;
+            c.height = 400;
+            const fill = g.createLinearGradient(0, 0, 0, 400);
+            fill.addColorStop(0, top);
+            fill.addColorStop(1, low);
+            g.fillStyle = fill;
+            g.fillRect(0, 0, 480, 400);
+            g.fillStyle = sun;
+            g.beginPath();
+            g.arc(330, 170, 55, 0, 7);
+            g.fill();
+            g.fillStyle = '#17112f';
+            g.beginPath();
+            g.moveTo(0, 400);
+            g.quadraticCurveTo(160, 220, 320, 320);
+            g.quadraticCurveTo(410, 370, 480, 290);
+            g.lineTo(480, 400);
+            g.fill();
+            return c.toDataURL('image/jpeg', .8);
+        };
+        photos.set('0', [{ src: scene('#2b2a6b', '#f59a7a', '#ffe29a'), note: 'That sunset walk' },
+            { src: scene('#0b1030', '#3f86d9', '#f4eacb'), note: 'Our late night talk' },
+            { src: scene('#5a3a86', '#ffb45a', '#fff1c1'), note: 'Until next year' }]);
+        photos.set('1', photos.get('0'));
+        photos.set('2', photos.get('0'));
         // runs the real countdown: ?rehearse gives 10 seconds, ?rehearse=60 gives a minute
         const seconds = Number(new URLSearchParams(location.search).get('rehearse')) || 10;
         pass = ''; // real letters are never loaded or changed
@@ -298,4 +359,71 @@
                     { preview: r.previewUrl, img: r.artworkUrl100, start: 0, len: [15, 25, 30][i] }];
             }).catch(console.error));
     } else draw();
+})();
+
+// ===== Friend page: add up to three memory photos (optional) =====
+(() => {
+    if (!friendSlug) return;
+    const make = (tag, cls, text) => {
+        const node = document.createElement(tag);
+        if (cls) node.className = cls;
+        if (text) node.textContent = text;
+        if (tag === 'button') node.type = 'button';
+        return node;
+    };
+    let shots = [];
+    const section = make('div', 'mem-add'), row = make('div', 'mem-row'), picker = make('input');
+    Object.assign(picker, { type: 'file', accept: 'image/*', multiple: true, hidden: true });
+    section.append(make('b', '', 'Memories of 2026'), make('small', '', 'Optional. Up to 3 photos, opened at midnight.'), row, picker);
+    $('count').before(section);
+
+    function paint() {
+        row.replaceChildren(...shots.map((shot, i) => {
+            const frame = make('div', 'mem-thumb'), img = make('img'), note = make('input'), remove = make('button', '', '×');
+            img.src = shot.src;
+            img.alt = 'Photo ' + (i + 1);
+            Object.assign(note, { maxLength: 60, placeholder: 'Say something', value: shot.note });
+            note.oninput = () => shot.note = note.value;
+            remove.setAttribute('aria-label', 'Remove photo ' + (i + 1));
+            remove.onclick = () => { shots.splice(i, 1); paint(); };
+            frame.append(img, remove, note);
+            return frame;
+        }));
+        if (shots.length < 3) {
+            const add = make('button', 'mem-plus', '+');
+            add.setAttribute('aria-label', 'Add a photo');
+            add.onclick = () => picker.click();
+            row.append(add);
+        }
+    }
+    // shrink each photo before it is saved
+    picker.onchange = async () => {
+        for (const file of [...picker.files].slice(0, 3 - shots.length)) {
+            try {
+                const image = await createImageBitmap(file), scale = Math.min(1, 720 / Math.max(image.width, image.height));
+                const c = document.createElement('canvas');
+                c.width = image.width * scale;
+                c.height = image.height * scale;
+                c.getContext('2d').drawImage(image, 0, 0, c.width, c.height);
+                shots.push({ src: c.toDataURL('image/jpeg', .72), note: '' });
+            } catch (e) {
+                $('count').textContent = 'That photo couldn’t be read. Try a JPG or PNG.';
+            }
+        }
+        picker.value = '';
+        paint();
+    };
+    // once the lantern is sent, attach the photos to it
+    const send = db.rpc;
+    db.rpc = async (name, args) => {
+        const result = await send(name, args);
+        if (name === 'send_lantern' && !result.error && shots.length && result.data) {
+            const saved = await db.rpc('set_photos', { p_slug: args.p_slug, p_lantern: String(result.data), p_photos: shots });
+            if (saved.error || !saved.data) $('note').textContent = 'Your letter was sent, but the photos weren’t saved.';
+            shots = [];
+            paint();
+        }
+        return result;
+    };
+    paint();
 })();
