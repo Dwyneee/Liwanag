@@ -115,3 +115,6 @@ footer { margin-top: 18px; }
 @keyframes up { from { opacity: 0; transform: translateY(14px); } }
 @keyframes float { to { translate: 0 -7px; } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* breathing room under the QR */
+.hint { margin-top: 22px; }
