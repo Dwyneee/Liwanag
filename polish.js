@@ -4506,161 +4506,49 @@ if (friendSlug) (async () => {
     document.querySelector('main').append(caption);
 })();
 
-// ===== Opening a letter: lantern rises, song plays once, then the next one unlocks =====
-(() => {
-    if (friendSlug) return;
-    const read = $('read'), letter = $('letter'), more = $('more'), shut = $('shut');
-    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const PRACTICE = /^A (practice|sample) memory/i; // made-up letters only, never a friend's
-    let title = null, now = null, unlocked = false, passing = false;
-
-    // phones only allow sound after a tap, so the first tap wakes the player up
-    const SILENCE = 'data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQIAAACAgA==';
-    document.addEventListener('click', () => {
-        if (unlocked || playing) return;
-        player.src = SILENCE;
-        player.play().then(() => unlocked = true).catch(() => {});
-    }, true);
-
-    // real songs for practice letters, fetched early so they're ready
-    let samples;
-    const sampleSong = () => samples || (samples = (async () => {
-        for (const [name, artist] of SONGS.slice().sort(() => Math.random() - .5).slice(0, 4)) {
-            const found = await askApple(name + ' ' + artist, 'PH');
-            const r = found?.find(x => x.previewUrl);
-            if (r) return [r.trackName, r.artistName, {
-                img: String(r.artworkUrl100 || '').replace('100x100', '600x600'),
-                album: r.collectionName, preview: r.previewUrl, start: 0, len: 15
-            }];
-        }
-        samples = null; // try again next time
-        return null;
-    })());
-    setTimeout(sampleSong, 2500);
-
-    const say = text => { if (now?.status) now.status.textContent = text; };
-
-    function lock(waiting) {
-        more.disabled = waiting;
-        more.textContent = waiting ? 'Next lantern after the song' : 'Next lantern';
-        more.classList.toggle('lg-wait', waiting);
-        more.style.setProperty('--p', '0%');
-    }
-
-    function finish(text) {
-        if (!now || now.done) return;
-        now.done = true;
-        clearTimeout(now.watch);
-        lock(false);
-        more.classList.add('lg-ready');
-        say(text || 'The song is done. Your next lantern is ready.');
-    }
-
-    // if the song is stuck loading, nobody should be stuck with it
-    function watch() {
-        const mine = now;
-        if (!mine || !playing?.box.closest('#letter')) return;
-        mine.src = new URL(playing.info.preview, location.href).href;
-        mine.moved = false;
-        say('');
-        clearTimeout(mine.watch);
-        mine.watch = setTimeout(() => {
-            if (mine === now && playing && !mine.moved) finish('The song is taking too long, so you can go on.');
-        }, 12000);
-    }
-
-    const inLetter = () => playing?.box.closest('#letter');
-    const loop = player.ontimeupdate, again = player.onended;
-    player.ontimeupdate = event => {
-        if (!inLetter()) return loop(event);
-        const { start = 0, len = 30 } = playing.info;
-        const end = Math.min(start + len, player.duration || start + len);
-        const at = player.currentTime;
-        if (now && at > start) now.moved = true;
-        if (at >= end - .3 && now?.moved) { stopSong(); return finish(); }
-        if (now && !now.done) more.style.setProperty('--p', Math.max(0, Math.min(100, (at - start) / (end - start) * 100)) + '%');
-        loop(event);
+// ===== "Your lantern": shows while you're near it, fades when you leave =====
+if (friendSlug) (() => {
+    const NEAR = 45; // how close the cursor or finger counts, in pixels
+    const timers = new WeakMap();
+    let touched = false, wasShowing = false;
+    const mine = () => document.querySelectorAll('#crowd .l.mine');
+    const near = (el, e) => {
+        const r = el.getBoundingClientRect();
+        return Math.hypot(Math.max(r.left - e.clientX, 0, e.clientX - r.right), Math.max(r.top - e.clientY, 0, e.clientY - r.bottom)) <= NEAR;
     };
-    player.onended = event => {
-        if (!inLetter()) return again(event);
-        stopSong();
-        finish();
-    };
-    player.addEventListener('error', () => {
-        if (now && player.src === now.src) finish('This song can’t play right now, so you can go on.');
+    const hide = () => mine().forEach(el => el.classList.remove('peek'));
+
+    // lanterns drift to the edges, so nudge the words to stay on the screen
+    (function keepInside() {
+        mine().forEach(el => {
+            const tag = el.querySelector('.yours'), r = el.getBoundingClientRect();
+            if (!tag) return;
+            const mid = r.left + r.width / 2, half = tag.offsetWidth / 2 + 8;
+            tag.style.marginLeft = Math.max(half, Math.min(document.documentElement.clientWidth - half, mid)) - mid + 'px';
+        });
+        requestAnimationFrame(keepInside);
+    })();
+
+    // mouse: on while the cursor is close, off as soon as it moves away
+    document.addEventListener('pointermove', e => {
+        if (e.pointerType !== 'touch') mine().forEach(el => el.classList.toggle('peek', near(el, e)));
     });
+    document.documentElement.addEventListener('pointerleave', e => { if (e.pointerType !== 'touch') hide(); });
 
-    // tapping the record starts or replays the song
-    letter.addEventListener('click', event => { if (event.target.closest('.st-ondisc')) watch(); });
-
-    // once the words are showing, start the song
-    function autoplay(mine) {
-        if (mine !== now || !read.open) return;
-        if (letter.hidden) return setTimeout(autoplay, 200, mine);
-        const button = letter.querySelector('.st-card .st-ondisc');
-        if (!button || playing?.box.closest('#letter')) return;
-        button.click(); // watch() runs through the click listener above
-        shut.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'nearest' });
-        setTimeout(() => {
-            if (mine === now && !mine.done && !playing) say('Tap the record to play your song.');
-        }, 700);
-    }
-
-    async function arrive() {
-        const heading = letter.querySelector('h2');
-        if (!heading || heading === title) return;
-        title = heading;
-        clearTimeout(now?.watch);
-        stopSong();
-        const mine = now = { done: false };
-
-        read.removeAttribute('data-lg');
-        void read.offsetWidth; // start the animation again
-        read.setAttribute('data-lg', 'in');
-        more.classList.remove('lg-ready');
-        lock(false);
-
-        const practice = PRACTICE.test(letter.querySelector('.txt')?.textContent || '');
-        if (practice) {
-            lock(true);
-            const song = await sampleSong();
-            if (mine !== now) return;
-            letter.querySelectorAll('.st-card, :scope > div[style]').forEach(n => n.remove());
-            if (song) {
-                const box = card(song);
-                box.append(el('small', 'lg-practice', 'Practice song. Real lanterns play your friend’s choice.'));
-                letter.append(box);
-            }
-        }
-        // letters without a playable preview never lock the button
-        if (!letter.querySelector('.st-card .st-ondisc')) return lock(false);
-        lock(true);
-        mine.status = el('p', 'lg-status');
-        mine.status.setAttribute('aria-live', 'polite');
-        letter.append(mine.status);
-        setTimeout(autoplay, 500, mine);
-    }
-    new MutationObserver(arrive).observe(letter, { childList: true });
-
-    // play the leaving animation first, then let the button do its usual job
-    read.addEventListener('click', event => {
-        const button = event.target.closest('#more, #shut');
-        if (!button || passing || calm || button.disabled) return;
-        event.stopPropagation();
-        if (read.dataset.lg === 'next' || read.dataset.lg === 'out') return;
-        stopSong();
-        read.setAttribute('data-lg', button === more ? 'next' : 'out');
-        setTimeout(() => {
-            passing = true;
-            button.click();
-            passing = false;
-        }, 600);
+    // phone: a tap on or near it shows the words, which fade after a few seconds
+    document.addEventListener('pointerdown', e => {
+        touched = e.pointerType === 'touch';
+        wasShowing = !!e.target.closest('#crowd .l.mine.peek, #crowd .l.mine.fresh');
+        if (!touched) return;
+        mine().forEach(el => {
+            if (!near(el, e)) return;
+            el.classList.add('peek');
+            clearTimeout(timers.get(el));
+            timers.set(el, setTimeout(() => el.classList.remove('peek'), 3000));
+        });
     }, true);
-    read.addEventListener('cancel', event => { event.preventDefault(); shut.click(); });
-    read.addEventListener('close', () => {
-        clearTimeout(now?.watch);
-        title = now = null;
-        read.removeAttribute('data-lg');
-        lock(false);
-    });
+    // on a phone the first tap only shows the words; tap again for the delete choice
+    document.addEventListener('click', e => {
+        if (touched && !wasShowing && e.target.closest('#crowd .l.mine')) e.stopPropagation();
+    }, true);
 })();
