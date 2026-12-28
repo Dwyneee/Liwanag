@@ -221,3 +221,8 @@
     #opening.album .mem-shot { margin-block: 0 !important; }
     #opening.album .mem-shot:nth-child(3):last-child { rotate: -1deg; }
 }
+
+/* the button follows the message instead of floating over it */
+#opening.album[open] { grid-auto-rows: max-content; }
+#opening.album > .op-next { position: static; margin-top: 4px; }
+.mem-message { width: 100%; }
