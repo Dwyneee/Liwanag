@@ -122,3 +122,29 @@
 .op-row small { color: #c5cdea; }
 #all #back { display: block; margin: 16px auto 0; padding: 10px 28px; border: 1px solid #ffffff2e; border-radius: 30px; background: transparent; color: #fff4dc; }
 .card-pop.how { max-height: 90dvh; overflow-y: auto; }
+
+/* ===== Memory photos: opening ===== */
+#opening.album[open] { grid-template-columns: minmax(0, 1fr); gap: 20px; justify-items: center; text-align: center; overflow-y: auto; }
+.mem-title { margin: 0; font-size: 26px; animation: op-text .8s both; }
+.mem-title small { display: block; font-size: 11px; font-weight: 500; letter-spacing: 3px; text-transform: uppercase; color: #ffd166; }
+.mem-wall { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; padding: 8px 0; }
+.mem-shot { width: 190px; margin: 0; padding: 8px 8px 10px; border-radius: 6px; background: #fff8ea; color: #26215c; box-shadow: 0 14px 34px #0009; rotate: var(--tilt); animation: mem-drop 1s cubic-bezier(.2, .9, .3, 1.15) both; }
+.mem-shot img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 3px; }
+.mem-shot figcaption { min-height: 20px; margin-top: 8px; font-size: 13px; overflow-wrap: anywhere; }
+#opening.album > .op-next { min-height: 46px; padding: 12px 28px; border-radius: 30px; font-weight: 700; animation: op-text .8s both; }
+#opening.album.leaving .mem-shot { animation: op-away .45s ease-in forwards; }
+#opening.album.leaving .mem-title, #opening.album.leaving > .op-next { animation: op-out .4s forwards; }
+@keyframes mem-drop { from { opacity: 0; translate: 0 -40px; scale: 1.2; filter: blur(6px); } }
+@media (max-width: 600px) { .mem-shot { width: min(230px, 70vw); } #opening.album[open] { grid-template-rows: auto; align-content: center; } }
+
+/* ===== Memory photos: writing the letter ===== */
+.mem-add { margin-top: 10px; text-align: left; }
+.mem-add b { display: block; color: #ffd166; font-size: 15px; }
+.mem-add small { display: block; color: #9ea6cf; font-size: 12px; }
+.mem-row { display: flex; gap: 8px; margin-top: 8px; }
+.mem-thumb, #make .mem-plus { position: relative; width: calc((100% - 16px) / 3); animation: op-text .4s both; }
+.mem-thumb img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; }
+#make .mem-thumb button { position: absolute; top: 4px; right: 4px; width: 26px; height: 26px; margin: 0; padding: 0; border-radius: 50%; background: #0d0f2acc; color: #fff4dc; }
+#make .mem-thumb input { width: 100%; margin: 4px 0 0; padding: 6px 8px; font-size: 12px; }
+#make .mem-plus { flex: none; aspect-ratio: 1; align-self: flex-start; margin: 0; padding: 0; border: 1px dashed #ffd16688; border-radius: 12px; background: #ffffff0a; color: #ffd166; font-size: 26px; }
+@media (prefers-reduced-motion: reduce) { .mem-shot, .mem-thumb, .mem-title, #opening.album > .op-next { animation: none !important; } }
