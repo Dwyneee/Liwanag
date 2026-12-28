@@ -385,11 +385,14 @@
     Object.assign(message, { rows: 3, maxLength: 150, placeholder: 'Write something about these memories…' });
     message.setAttribute('aria-label', 'Message under your photos');
     message.oninput = () => words = message.value;
-    section.append(make('b', '', 'Memories of 2026'), make('small', '', 'Optional. Up to 10 photos, opened at midnight.'), row, message, picker);
+    const tally = make('span', 'mem-count'), heading = make('div', 'mem-head');
+    heading.append(make('b', '', 'Memories of 2026'), tally);
+    section.append(heading, make('small', '', 'Optional. Up to 10 photos, opened at midnight.'), row, message, picker);
     $('count').before(section);
 
     function paint() {
         message.hidden = !shots.length;
+        tally.textContent = shots.length + ' / 10';
         row.replaceChildren(...shots.map((shot, i) => {
             const frame = make('div', 'mem-thumb'), img = make('img'), remove = make('button', '', '×');
             img.src = shot.src;
