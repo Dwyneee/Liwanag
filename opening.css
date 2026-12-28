@@ -187,3 +187,16 @@
 #make .mem-words { box-sizing: border-box; min-height: 0; margin: 12px 0 0; padding: 10px 14px; border-radius: 14px; font-size: 14px; line-height: 1.45; }
 #make .mem-words[hidden] { display: none; }
 @media (max-width: 600px) { #make .mem-row { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* ===== Friend page on phones ===== */
+@media (max-width: 600px) {
+    body.friend main { box-sizing: border-box; width: 100%; min-height: 100dvh; padding: calc(64px + env(safe-area-inset-top, 0px)) 20px calc(32px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 14px; text-align: center; }
+    body.friend #hello, body.friend #time, body.friend #note { margin: 0; max-width: 100%; overflow-wrap: anywhere; text-wrap: balance; text-shadow: 0 2px 12px #000c; }
+    body.friend #hello { font-size: clamp(24px, 7.5vw, 32px); line-height: 1.25; }
+    body.friend #time { font-size: clamp(34px, 11vw, 48px); line-height: 1.1; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    body.friend #note { font-size: 15px; line-height: 1.5; }
+    body.friend #bar { position: static; width: 100%; margin: 4px 0; padding: 0; background: none; display: flex; justify-content: center; }
+    body.friend #add { width: 100%; max-width: 320px; min-height: 52px; margin: 0; font-size: 17px; font-weight: 700; box-shadow: 0 8px 24px #0006; }
+    body.friend #crowd { width: 100%; }
+    body.friend #crowd > p { margin: 0; font-size: 14px; text-shadow: 0 1px 8px #000; }
+}
