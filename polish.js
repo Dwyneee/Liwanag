@@ -4508,15 +4508,25 @@ if (friendSlug) (async () => {
 
 // ===== "Your lantern": shows while you're near it, fades when you leave =====
 if (friendSlug) (() => {
-    const NEAR = 45; // how close the cursor or finger counts, in pixels
+    const NEAR = 45; // how close a finger tap counts, in pixels
     const timers = new WeakMap();
     let touched = false, wasShowing = false;
     const mine = () => document.querySelectorAll('#crowd .l.mine');
-    const near = (el, e) => {
+    const near = (el, e, within = NEAR) => {
         const r = el.getBoundingClientRect();
-        return Math.hypot(Math.max(r.left - e.clientX, 0, e.clientX - r.right), Math.max(r.top - e.clientY, 0, e.clientY - r.bottom)) <= NEAR;
+        return Math.hypot(Math.max(r.left - e.clientX, 0, e.clientX - r.right), Math.max(r.top - e.clientY, 0, e.clientY - r.bottom)) <= within;
     };
-    const hide = () => mine().forEach(el => el.classList.remove('peek'));
+    // show the words, then let them fade after 3 seconds
+    const show = el => {
+        el.classList.add('peek');
+        clearTimeout(timers.get(el));
+        timers.set(el, setTimeout(() => el.classList.remove('peek'), 3000));
+    };
+    const hide = el => {
+        clearTimeout(timers.get(el));
+        el.classList.remove('peek');
+        delete el.dataset.over;
+    };
 
     // lanterns drift to the edges, so nudge the words to stay on the screen
     (function keepInside() {
@@ -4529,23 +4539,26 @@ if (friendSlug) (() => {
         requestAnimationFrame(keepInside);
     })();
 
-    // mouse: on while the cursor is close, off as soon as it moves away
+    // mouse: shows each time the cursor comes onto the lantern, gone as soon as it leaves
     document.addEventListener('pointermove', e => {
-        if (e.pointerType !== 'touch') mine().forEach(el => el.classList.toggle('peek', near(el, e)));
+        if (e.pointerType === 'touch') return;
+        mine().forEach(el => {
+            // a little slack on the way out, so a bobbing lantern doesn't flicker
+            if (!near(el, e, el.dataset.over ? 18 : 4)) { if (el.dataset.over) hide(el); }
+            else if (!el.dataset.over) {
+                el.dataset.over = '1';
+                show(el);
+            }
+        });
     });
-    document.documentElement.addEventListener('pointerleave', e => { if (e.pointerType !== 'touch') hide(); });
+    document.documentElement.addEventListener('pointerleave', e => { if (e.pointerType !== 'touch') mine().forEach(hide); });
 
     // phone: a tap on or near it shows the words, which fade after a few seconds
     document.addEventListener('pointerdown', e => {
         touched = e.pointerType === 'touch';
         wasShowing = !!e.target.closest('#crowd .l.mine.peek, #crowd .l.mine.fresh');
         if (!touched) return;
-        mine().forEach(el => {
-            if (!near(el, e)) return;
-            el.classList.add('peek');
-            clearTimeout(timers.get(el));
-            timers.set(el, setTimeout(() => el.classList.remove('peek'), 3000));
-        });
+        mine().forEach(el => { if (near(el, e)) show(el); });
     }, true);
     // on a phone the first tap only shows the words; tap again for the delete choice
     document.addEventListener('click', e => {
