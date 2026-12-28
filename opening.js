@@ -201,20 +201,20 @@
 
     // ----- memories first: polaroids drop in one by one while the song plays -----
     function present(m, mustListen) {
-        const pics = (photos.get(String(m.id)) || []).filter(p => /^data:image\/(jpeg|png);base64,/.test(p?.src)).slice(0, 3);
+        const pics = (photos.get(String(m.id)) || []).filter(p => /^data:image\/(jpeg|png);base64,/.test(p?.src)).slice(0, 10);
         if (!pics.length) return render(m, mustListen);
-        const wall = make('div', 'mem-wall');
+        const wall = make('div', pics.length > 3 ? 'mem-wall many' : 'mem-wall');
         pics.forEach((p, i) => {
             const frame = make('figure', 'mem-shot'), img = make('img');
             img.src = p.src;
             img.alt = p.note || 'A memory from 2026';
-            frame.style.animationDelay = .4 + i * .9 + 's';
-            frame.style.setProperty('--tilt', [-4, 3, -2][i] + 'deg');
+            frame.style.animationDelay = .4 + i * .5 + 's';
+            frame.style.setProperty('--tilt', [-4, 3, -2, 2, -3][i % 5] + 'deg');
             frame.append(img, make('figcaption', '', p.note));
             wall.append(frame);
         });
         const go = make('button', 'op-next', 'Read the letter');
-        go.style.animationDelay = .8 + pics.length * .9 + 's';
+        go.style.animationDelay = .8 + pics.length * .5 + 's';
         go.onclick = () => {
             stage.classList.add('leaving');
             swap = setTimeout(render, 500, m, mustListen);
@@ -373,22 +373,24 @@
     let shots = [];
     const section = make('div', 'mem-add'), row = make('div', 'mem-row'), picker = make('input');
     Object.assign(picker, { type: 'file', accept: 'image/*', multiple: true, hidden: true });
-    section.append(make('b', '', 'Memories of 2026'), make('small', '', 'Optional. Up to 3 photos, opened at midnight.'), row, picker);
+    section.append(make('b', '', 'Memories of 2026'), make('small', '', 'Optional. Up to 10 photos, opened at midnight.'), row, picker);
     $('count').before(section);
 
     function paint() {
         row.replaceChildren(...shots.map((shot, i) => {
-            const frame = make('div', 'mem-thumb'), img = make('img'), note = make('input'), remove = make('button', '', '×');
+            const frame = make('div', 'mem-thumb'), img = make('img'), note = make('textarea'), remove = make('button', '', '×');
             img.src = shot.src;
             img.alt = 'Photo ' + (i + 1);
-            Object.assign(note, { maxLength: 60, placeholder: 'Say something', value: shot.note });
+            const PROMPTS = ['The day we…', 'I still laugh about…', 'Thank you for this one', 'This was when you…', 'In 2027, let’s do this again'];
+            Object.assign(note, { rows: 3, maxLength: 150, placeholder: PROMPTS[i % PROMPTS.length], value: shot.note });
+            note.setAttribute('aria-label', 'Words for photo ' + (i + 1));
             note.oninput = () => shot.note = note.value;
             remove.setAttribute('aria-label', 'Remove photo ' + (i + 1));
             remove.onclick = () => { shots.splice(i, 1); paint(); };
             frame.append(img, remove, note);
             return frame;
         }));
-        if (shots.length < 3) {
+        if (shots.length < 10) {
             const add = make('button', 'mem-plus', '+');
             add.setAttribute('aria-label', 'Add a photo');
             add.onclick = () => picker.click();
@@ -397,14 +399,14 @@
     }
     // shrink each photo before it is saved
     picker.onchange = async () => {
-        for (const file of [...picker.files].slice(0, 3 - shots.length)) {
+        for (const file of [...picker.files].slice(0, 10 - shots.length)) {
             try {
-                const image = await createImageBitmap(file), scale = Math.min(1, 720 / Math.max(image.width, image.height));
+                const image = await createImageBitmap(file), scale = Math.min(1, 640 / Math.max(image.width, image.height));
                 const c = document.createElement('canvas');
                 c.width = image.width * scale;
                 c.height = image.height * scale;
                 c.getContext('2d').drawImage(image, 0, 0, c.width, c.height);
-                shots.push({ src: c.toDataURL('image/jpeg', .72), note: '' });
+                shots.push({ src: c.toDataURL('image/jpeg', .65), note: '' });
             } catch (e) {
                 $('count').textContent = 'That photo couldn’t be read. Try a JPG or PNG.';
             }
