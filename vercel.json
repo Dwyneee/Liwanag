@@ -1,5 +1,6 @@
 {
   "rewrites": [
+    { "source": "/sky/:name", "destination": "/index.html" },
     { "source": "/a/:code", "destination": "/api/a?code=:code" },
     { "source": "/card/:name", "destination": "/api/card?name=:name" },
     { "source": "/see-you-2028", "destination": "/closed.html" },
