@@ -201,7 +201,8 @@
         const shut = make('button', 'op-quiet', 'Close letter');
         nextButton.onclick = () => list.some(x => !x.seen) ? openRandom() : leave(true);
         shut.onclick = () => leave(false);
-        actions.append(shut, nextButton);
+        actions.append(nextButton);
+        if (list.every(x => x.seen)) actions.prepend(shut); // only once all are opened
         if (mustListen && clip && !sound.ended && (sound.currentTime - clip.start) / clip.len < .98) {
             waiting = m;
             nextButton.disabled = true;
@@ -319,7 +320,7 @@
             }
         }, 450);
     }
-    stage.addEventListener('cancel', e => { e.preventDefault(); leave(false); });
+    stage.addEventListener('cancel', e => { e.preventDefault(); if (list.every(x => x.seen)) leave(false); });
     stage.addEventListener('close', () => { hush(); clearTimeout(swap); stage.replaceChildren(); });
 
     show = openLetter;
