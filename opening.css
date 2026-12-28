@@ -200,3 +200,24 @@
     body.friend #crowd { width: 100%; }
     body.friend #crowd > p { margin: 0; font-size: 14px; text-shadow: 0 1px 8px #000; }
 }
+
+/* ===== Minimal arrangements by photo count ===== */
+#opening.album .mem-wall { padding: 14px 0; }
+#opening.album .mem-wall .mem-shot { box-shadow: 0 10px 24px #0007; rotate: 0deg; }
+/* 1: a single keepsake, barely tilted */
+#opening.album .mem-shot:only-child { rotate: -1.5deg; }
+/* 2: a pair leaning toward each other */
+#opening.album .mem-shot:first-child:nth-last-child(2) { rotate: -3deg; }
+#opening.album .mem-shot:nth-child(2):last-child { rotate: 3deg; margin-top: 18px; }
+/* 3: a gentle fan, middle one raised */
+#opening.album .mem-shot:first-child:nth-last-child(3) { rotate: -3deg; margin-top: 16px; }
+#opening.album .mem-shot:first-child:nth-last-child(3) + .mem-shot { margin-bottom: 12px; }
+#opening.album .mem-shot:nth-child(3):last-child { rotate: 3deg; margin-top: 16px; }
+/* 4 or more: a calm gallery with only a hint of tilt */
+#opening.album .mem-wall:has(.mem-shot:nth-child(4)) .mem-shot:nth-child(odd) { rotate: -1deg; }
+#opening.album .mem-wall:has(.mem-shot:nth-child(4)) .mem-shot:nth-child(even) { rotate: 1deg; }
+@media (max-width: 600px) {
+    /* two or three on a phone stack two per row; keep them level */
+    #opening.album .mem-shot { margin-block: 0 !important; }
+    #opening.album .mem-shot:nth-child(3):last-child { rotate: -1deg; }
+}
