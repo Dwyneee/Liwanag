@@ -163,3 +163,16 @@
     .mem-wall.many .mem-shot { width: calc(50% - 10px); }
     .mem-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* ===== Photo layout by count, one message underneath ===== */
+#opening.album .mem-wall { width: 100%; gap: 18px 14px; }
+#opening.album .mem-wall .mem-shot { width: min(var(--size), calc((100% - (var(--cols) - 1) * 14px) / var(--cols))); padding: 8px 8px 26px; }
+.mem-message { max-width: 520px; margin: 0; font-size: 16px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; animation: op-text 1.2s both; }
+#opening.album.leaving .mem-message { animation: op-out .4s forwards; }
+#make .mem-words { display: block; width: 100%; margin-top: 10px; resize: none; }
+#make .mem-words[hidden] { display: none; }
+@media (max-width: 600px) {
+    #opening.album .mem-wall { gap: 14px 10px; }
+    #opening.album .mem-wall .mem-shot { width: min(var(--size), calc((100% - (var(--mcols) - 1) * 10px) / var(--mcols))); padding: 5px 5px 18px; }
+}
+@media (prefers-reduced-motion: reduce) { .mem-message { animation: none !important; } }
