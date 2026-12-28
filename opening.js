@@ -103,9 +103,25 @@
         if (done > 0) clearTimeout(stuck);
         if (done >= .98) { sound.pause(); unlock(); }
     };
+    // soften the last three seconds of the song
+    let fading = false;
+    function fadeOut() {
+        if (!clip || sound.paused) return;
+        const end = Math.min(clip.start + clip.len, sound.duration || Infinity);
+        const left = end - sound.currentTime;
+        if (left < 3) {
+            clearInterval(fade); // stop the fade-in if it is still running
+            fading = true;
+            sound.volume = Math.max(0, Math.min(1, left / 3));
+        } else if (fading) { // replayed: full volume again
+            fading = false;
+            sound.volume = 1;
+        }
+    }
     // fill the button on every frame, so it glides instead of jumping
     function fill() {
         requestAnimationFrame(fill);
+        fadeOut();
         if (!clip || !waiting || !nextButton) return;
         const done = Math.min(1, Math.max(0, (sound.currentTime - clip.start) / clip.len));
         nextButton.style.setProperty('--p', (done * 100).toFixed(2) + '%');
@@ -124,6 +140,7 @@
         sound.src = url;
         sound.currentTime = clip.start;
         sound.volume = 0;
+        fading = false;
         sound.play().catch(label);
         stuck = setTimeout(unlock, 15000);
         fade = setInterval(() => {
