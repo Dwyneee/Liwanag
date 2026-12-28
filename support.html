@@ -1,47 +1,39 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-
     <title>Support Dwayne</title>
-
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;700&display=swap">
     <link rel="stylesheet" href="/support.css">
 </head>
-
 <body>
-
+    <div class="sky" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
     <main>
-
+        <div class="lamp" aria-hidden="true"></div>
         <h1>Support my next project</h1>
-        <p>Any amount would do. It’s completely optional, and it means a lot.</p>
+        <p class="lead">Any amount would do. It’s completely optional, and it means a lot.</p>
 
-        <!-- List of apps -->
-        <section id="list"></section>
+        <section id="list" aria-label="Choose an app"></section>
 
-        <!-- One app's QR code -->
         <section id="one" hidden>
-            <button class="link" id="back">← All apps</button>
-            <img id="qr" alt="">
+            <button type="button" class="back" id="back">← All apps</button>
+            <div class="frame">
+                <img id="qr" alt="">
+                <p id="missing" hidden></p>
+            </div>
             <a class="save" id="save">Save QR</a>
-            <p>Upload it in your app, check the name, then send.</p>
+            <p class="hint">Upload it in your app, check the name, then send.</p>
         </section>
 
-        <!-- Credit -->
         <footer>
             <b>Dwayne Anthony Panaguiton</b>
             BSIT Student from USTP – CDO<br>
-            Designer and developer of Liwanag<br>
+            Designer and developer of Liwanag
             <a href="/">Back to Liwanag</a>
         </footer>
-
     </main>
-
     <script src="/support.js"></script>
-
 </body>
-
 </html>
