@@ -9,23 +9,20 @@
     <link rel="stylesheet" href="/support.css">
 </head>
 <body>
-    <div class="sky" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+    <canvas id="sky" aria-hidden="true"></canvas>
     <main>
         <div class="lamp" aria-hidden="true"></div>
         <h1>Support my next project</h1>
         <p class="lead">Any amount would do. It’s completely optional, and it means a lot.</p>
 
-        <section id="list" aria-label="Choose an app"></section>
+        <nav id="tabs" aria-label="Choose an app"><span id="pill" aria-hidden="true"></span></nav>
 
-        <section id="one" hidden>
-            <button type="button" class="back" id="back">← All apps</button>
-            <div class="frame">
-                <img id="qr" alt="">
-                <p id="missing" hidden></p>
-            </div>
-            <a class="save" id="save">Save QR</a>
-            <p class="hint">Upload it in your app, check the name, then send.</p>
-        </section>
+        <div class="frame" id="frame">
+            <img id="qr" alt="" hidden>
+            <p id="missing">Loading…</p>
+        </div>
+        <a class="save" id="save" hidden>Save QR</a>
+        <p class="hint">Scan it, or save it and upload it in your app. Check the name, then send.</p>
 
         <footer>
             <b>Dwayne Anthony Panaguiton</b>
