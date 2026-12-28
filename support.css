@@ -1,0 +1,134 @@
+/* ===== Support page styles ===== */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: grid;
+    place-content: center;
+    padding: 40px 20px;
+    background: #faf9f6;
+    color: #1c1c1c;
+    font: 15px/1.6 Inter, system-ui, sans-serif;
+}
+
+main {
+    width: min(340px, calc(100vw - 40px));
+}
+
+h1 {
+    font-size: 26px;
+    font-weight: 600;
+    letter-spacing: -.5px;
+    line-height: 1.25;
+    margin: 0 0 8px;
+}
+
+p {
+    margin: 0;
+    color: #6b6b6b;
+}
+
+section {
+    margin: 28px 0;
+    animation: in .35s both;
+}
+
+section[hidden], .row[hidden] {
+    display: none;
+}
+
+.row, .link {
+    font: 500 15px Inter, system-ui, sans-serif;
+    cursor: pointer;
+    background: none;
+    border: 0;
+    color: inherit;
+}
+
+.row {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    padding: 18px 2px;
+    border-bottom: 1px solid #e6e3dc;
+    text-align: left;
+}
+
+.row:hover {
+    padding-left: 8px;
+}
+
+.row {
+    transition: padding .2s;
+}
+
+.link {
+    padding: 0;
+    color: #6b6b6b;
+    text-decoration: underline;
+}
+
+img {
+    display: block;
+    width: 100%;
+    max-height: 420px;
+    object-fit: contain;
+    margin: 14px 0;
+    border: 1px solid #e6e3dc;
+    border-radius: 14px;
+    background: #fff;
+}
+
+.save {
+    display: block;
+    padding: 13px;
+    border-radius: 10px;
+    background: #1c1c1c;
+    color: #fff;
+    text-align: center;
+    text-decoration: none;
+    font-weight: 500;
+    margin-bottom: 10px;
+}
+
+footer {
+    border-top: 1px solid #e6e3dc;
+    padding-top: 16px;
+    font-size: 13px;
+    color: #6b6b6b;
+}
+
+footer b {
+    display: block;
+    color: #1c1c1c;
+    font-weight: 600;
+}
+
+footer a {
+    color: inherit;
+}
+
+:focus-visible {
+    outline: 2px solid #1c1c1c;
+    outline-offset: 2px;
+}
+
+@keyframes in {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    section {
+        animation: none;
+    }
+    .row {
+        transition: none;
+    }
+}
