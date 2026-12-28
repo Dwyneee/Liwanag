@@ -102,3 +102,47 @@
         opacity: 1;
     }
 }
+
+/* ===== Phones only: desktop keeps the styles above ===== */
+@media (max-width: 600px), (max-height: 500px) and (pointer: coarse) {
+    /* style.css stretches every pop-up to full screen on phones, so bring this one back to a card */
+    #dw {
+        width: calc(100vw - 32px);
+        max-width: 420px;
+        height: fit-content;
+        max-height: calc(100dvh - 32px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+        margin: auto;
+        padding: 56px 20px 16px;
+        overflow-y: auto;
+        border-radius: 24px;
+        font-size: 14.5px;
+    }
+
+    /* full-width buttons that are easy to tap */
+    #dw a, #dw button {
+        width: 100%;
+        min-height: 46px;
+        padding: 12px 16px;
+    }
+
+    #dw a {
+        margin-top: 16px;
+    }
+
+    #dw button {
+        margin-top: 4px;
+    }
+
+    /* bottom middle, clear of the music button in the top corner */
+    #dwayne-btn.float {
+        top: auto;
+        right: auto;
+        left: 50%;
+        bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+        translate: -50% 0;
+        margin: 0;
+        width: max-content;
+        max-width: calc(100vw - 24px);
+        min-height: 44px;
+    }
+}
