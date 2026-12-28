@@ -2,9 +2,8 @@
 (() => {
     if (friendSlug) return;
 
-    // only on your own computer: visitors of the live site can't start a rehearsal
-    const rehearsing = /^(localhost|127\.0\.0\.1|192\.168\.\d+\.\d+)$/.test(location.hostname)
-        && new URLSearchParams(location.search).has('rehearse');
+    // practice mode: add ?rehearse to your sky's address. It uses made-up letters only.
+    const rehearsing = new URLSearchParams(location.search).has('rehearse');
     const store = 'liwanag_opened_' + slug;
     let opened = new Set();
     try { opened = new Set(JSON.parse(localStorage.getItem(store)) || []); } catch (e) {}
